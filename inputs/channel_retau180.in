@@ -1,0 +1,47 @@
+# Turbulent channel, Re_tau = 180 (validation run before Re_tau = 1000).
+# Compare with Moser, Kim & Mansour (1999) / Lee & Moser (2015) Re_tau = 180 data:
+#   python3 scripts/channel_stats.py output/retau180/avg --stats output/retau180/stats.csv
+#
+# Units: h = 1 (walls y = -1, 1), u_tau = 1, so t is in h/u_tau and the
+# forcing (mean pressure gradient) is 1. nu = 1/Re_tau.
+# Box 4 pi x 2 x 4/3 pi, 192 x 96 x 160: dx+ 11.8, dz+ 4.7, dy+ 0.77 (wall) .. 7.1.
+# 2.9 M cells; ~37k steps. A100: minutes; 8-core CPU: several hours.
+#
+# Run: ./build/dns inputs/channel_retau180.in   [key=value overrides]
+
+case         = turbulent_channel
+u_tau        = 1
+perturbation = 1             # initial fluctuation RMS / u_tau
+seed         = 1
+
+nx = 192
+ny = 96
+nz = 160
+lx = 4*pi
+lz = 4*pi/3
+y0 = -1
+ly = 2
+periodic_y = false
+stretch_y  = tanh
+cluster_y  = both
+beta_y     = 1.8
+
+nu          = 1/180
+advection   = central2       # energy conserving; do not use upwind/quick for DNS
+time_scheme = rk3
+poisson     = fft            # direct: x, z periodic and uniform
+cfl         = 1.0            # RK3 + central: stable to sqrt(3)
+cfl_viscous = 1.8            # RK3 real-axis limit 2.51; wall cells set dt here
+
+t_end           = 60         # h/u_tau: ~20 transient + 40 averaging
+plane_avg_start = 20
+plane_avg_every = 10
+plane_avg_prefix = output/retau180/avg
+
+print_every   = 500
+stats_every   = 50
+stats_file    = output/retau180/stats.csv
+summary_file  = output/retau180/summary.txt
+restart_file  = output/retau180/restart.rst
+restart_every = 5000
+vtk_prefix    = output/retau180/channel    # first and last step (~140 MB each)

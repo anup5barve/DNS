@@ -1,0 +1,23 @@
+# Arnold-Beltrami-Childress flow on [0, 2pi]^3: an exact 3-D Navier-Stokes
+# solution (curl u = u, the nonlinear term is balanced by the pressure).
+#   u = A sin z + C cos y, v = B sin x + A cos z, w = C sin y + B cos x,
+#   all times exp(-nu t);  KE = (A^2 + B^2 + C^2)/2 exp(-2 nu t).
+
+case        = abc
+abc_a       = 1
+abc_b       = 1
+abc_c       = 1
+
+nx = 32
+ny = 32
+nz = 32
+
+nu          = 0.05
+advection   = central2
+time_scheme = rk3
+cfl         = 0.5
+t_end       = 2
+
+print_every = 20
+stats_every = 5
+stats_file  = output/abc/stats.csv

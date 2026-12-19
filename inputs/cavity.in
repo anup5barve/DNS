@@ -1,0 +1,37 @@
+# 2-D lid-driven cavity on [0,1]^2: lid y = 1 moves with u = 1, the other walls
+# are at rest; one periodic cell in z. Re = U L / nu.
+# Compare with Ghia, Ghia & Shin (1982), data/ghia1982_*.csv:
+#   python3 scripts/wall_flows.py
+# Run: ./build/dns inputs/cavity.in [nu=0.0025 ...]   (Re 100: nu = 0.01)
+
+case = cavity
+u0   = 1                     # lid velocity
+
+nx = 64                      # Ghia: 129^2; wall_flows.py uses 128^2
+ny = 64
+nz = 1
+lx = 1
+ly = 1
+lz = 0.1
+periodic_x = false
+periodic_y = false
+# stretch_x = tanh           # cluster cells at the walls; note the explicit
+# stretch_y = tanh           # viscous dt limit then scales with the smallest
+# beta_x    = 1.5            # cell squared (beta 1.5 on 64^2: dt 10x smaller)
+# beta_y    = 1.5
+
+nu           = 0.01          # Re = 100 (0.0025: 400, 0.001: 1000)
+advection    = central2
+time_scheme  = rk3
+cfl          = 0.5
+cfl_viscous  = 2             # RK3 real-axis stability limit is 2.51
+poisson_rtol = 1e-6          # warm-started PCG: a few iterations near steady state
+t_end        = 200
+steady_tol   = 1e-5          # max|du/dt|; Re 100 ~ t 18, Re 1000 ~ t 80
+
+print_every   = 500
+stats_every   = 50
+stats_file    = output/cavity/stats.csv
+summary_file  = output/cavity/summary.txt
+profiles_file = output/cavity/profiles.csv
+vtk_prefix    = output/cavity/cavity

@@ -1,0 +1,38 @@
+# Laminar plane channel (Poiseuille) between no-slip walls y = -1, 1 (h = 1),
+# periodic in x and z, tanh-clustered cells at both walls.
+# Driven by f_x = 2 nu U / h^2; steady state u = U (1 - y^2), Re = U h / nu = 100.
+# Starts from rest; the exact start-up solution (a cosine series) is used for
+# the error columns, so err_l2/err_max measure the full transient.
+# Viscous time h^2/nu = 100: the slowest mode decays like exp(-2.47 t / 100),
+# so steady state (steady_tol) takes t ~ 700.
+# Run: ./build/dns inputs/channel.in [key=value ...]
+
+case       = poiseuille
+u0         = 1               # centreline velocity U
+from_rest  = true            # false: start from the parabola
+
+nx = 4
+ny = 32
+nz = 1
+lx = 2*pi
+y0 = -1
+ly = 2
+lz = 1
+periodic_y = false           # walls
+stretch_y  = tanh
+cluster_y  = both
+beta_y     = 2
+
+nu          = 0.01
+time_scheme = rk3
+cfl         = 0.5
+cfl_viscous = 1
+t_end       = 2000
+steady_tol  = 1e-8           # max|du/dt|, checked every stats_every steps
+
+print_every   = 5000
+stats_every   = 500
+stats_file    = output/channel/stats.csv
+summary_file  = output/channel/summary.txt
+profiles_file = output/channel/profiles.csv
+vtk_prefix    = output/channel/channel

@@ -1,0 +1,28 @@
+# 2-D Taylor-Green vortex on [0, 2pi]^2, Re = U/(k nu) = 100.
+# Exact: u = sin x cos y F, v = -cos x sin y F, F = exp(-2 nu t), KE = F^2 / 4.
+# Run: ./build/dns inputs/taylor_green_2d.in [key=value ...]
+
+case        = taylor_green_2d
+plane       = xy
+u0          = 1
+# translate_x = 1          # optional uniform background velocity (still exact)
+# translate_y = 0.5
+
+nx = 64
+ny = 64
+nz = 1                     # 2-D: one periodic cell in z
+lx = 2*pi
+ly = 2*pi
+lz = 2*pi/64
+# stretch_x = geometric    # stretched periodic grids also work
+# ratio_x   = 1.05
+
+nu          = 0.01
+advection   = central2     # central2 | upwind1 | quick
+time_scheme = rk3          # rk2 | rk3
+cfl         = 0.5
+t_end       = 10
+
+print_every = 100
+stats_every = 5
+stats_file  = output/taylor_green_2d/stats.csv

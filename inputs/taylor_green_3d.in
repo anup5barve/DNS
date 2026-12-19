@@ -1,0 +1,22 @@
+# 3-D Taylor-Green vortex on [0, 2pi]^3:
+#   u = sin x cos y cos z, v = -cos x sin y cos z, w = 0.
+# No exact solution: check KE and dissipation (stats_file columns ke, dissipation).
+# With central2 the discrete energy budget closes: dKE/dt = -dissipation.
+# Standard transition benchmark: nu = 1/1600, n = 128+, t_end = 20.
+
+case        = taylor_green_3d
+u0          = 1
+
+nx = 32
+ny = 32
+nz = 32
+
+nu          = 0.01
+advection   = central2
+time_scheme = rk3
+cfl         = 0.5
+t_end       = 10
+
+print_every = 20
+stats_every = 2
+stats_file  = output/taylor_green_3d/stats.csv

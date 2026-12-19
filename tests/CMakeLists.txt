@@ -1,0 +1,33 @@
+include(FetchContent)
+FetchContent_Declare(googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+set(BUILD_GMOCK   OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+include(GoogleTest)
+
+function(dns_add_test name)
+  add_executable(${name} ${name}.cpp)
+  dns_cuda_sources(${name}.cpp)
+  target_link_libraries(${name} PRIVATE dns_core GTest::gtest_main)
+  gtest_discover_tests(${name})
+endfunction()
+
+dns_add_test(test_backend)
+dns_add_test(test_grid)
+dns_add_test(test_field)
+dns_add_test(test_bc)
+dns_add_test(test_operators)
+dns_add_test(test_advection)
+dns_add_test(test_poisson)
+dns_add_test(test_fft)
+dns_add_test(test_time)
+dns_add_test(test_fractional_step)
+dns_add_test(test_config)
+dns_add_test(test_taylor_green)
+dns_add_test(test_vtk)
+dns_add_test(test_wall_flows)
+dns_add_test(test_channel)
+target_compile_definitions(test_wall_flows PRIVATE DNS_SOURCE_DIR="${PROJECT_SOURCE_DIR}")

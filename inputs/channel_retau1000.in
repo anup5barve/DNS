@@ -1,0 +1,56 @@
+# Turbulent channel, Re_tau = 1000, single GPU (see msi/README.md for MSI).
+# Reference: Lee & Moser (2015), Re_tau = 1000 (8 pi x 2 x 3 pi box; this box is
+# smaller, 2 pi x 2 x pi, which is enough for one-point statistics up to the
+# outer layer; very-large-scale motions are cut off).
+#
+# Units: h = 1 (walls y = -1, 1), u_tau = 1, t in h/u_tau, nu = 1/Re_tau.
+# Grid 640 x 512 x 640 = 210 M cells: dx+ 9.8, dz+ 4.9, dy+ 0.77 (wall) .. 7.4.
+# Memory ~15 GiB of fields (~70 bytes/cell) + cuFFT workspace: fits a 40 GB A100.
+# dt = 2.7e-4 (viscous limit at the wall cells), ~111k steps to t = 30.
+#
+# Long run: write restarts, stop before the job's time limit, continue:
+#   job 1: ./dns inputs/channel_retau1000.in wall_time_limit=84600
+#   job 2: ./dns inputs/channel_retau1000.in restart_from=output/retau1000/restart.rst ...
+# msi/channel.sbatch does this automatically (exit status 3 = resubmit).
+#
+# Watch the transient: re_tau column of the stats file (instantaneous wall
+# shear) settles around 1000 once the flow is statistically steady; move
+# plane_avg_start later on a restart if it has not (old averages are dropped).
+
+case         = turbulent_channel
+u_tau        = 1
+perturbation = 1             # initial fluctuation RMS / u_tau
+seed         = 1
+
+nx = 640
+ny = 512
+nz = 640
+lx = 2*pi
+lz = pi
+y0 = -1
+ly = 2
+periodic_y = false
+stretch_y  = tanh
+cluster_y  = both
+beta_y     = 1.8
+
+nu          = 1/1000
+advection   = central2
+time_scheme = rk3
+poisson     = fft
+cfl         = 1.0
+cfl_viscous = 1.8
+
+t_end           = 30         # h/u_tau: ~10 transient + 20 averaging
+plane_avg_start = 10
+plane_avg_every = 20
+plane_avg_prefix = output/retau1000/avg
+
+print_every   = 200
+stats_every   = 50
+stats_file    = output/retau1000/stats.csv
+summary_file  = output/retau1000/summary.txt
+restart_file  = output/retau1000/restart.rst   # ~7 GB (+ .prev, + .tmp while writing)
+restart_every = 5000
+# 3-D snapshots are ~6.7 GB each: off by default. To write some, set
+# vtk_prefix = output/retau1000/channel and vtk_every = <steps>.
